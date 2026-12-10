@@ -6,7 +6,6 @@ import os
 import time
 from threading import Thread, Event
 from scipy.spatial.transform import Rotation as R
-import open3d as o3d
 from navverse.utils.astar import BevAStarReferencePlanner
 # Isaac Import
 import carb
@@ -31,7 +30,6 @@ from navverse.episode import VLNEpisode, episode_instruction, episode_target_typ
 from navverse.config import load_config, resolve_scene_spec, resolve_task_config_path
 from navverse.vln_args import load_runtime_config
 from navverse.vln_env_wrapper import VLNEnvWrapper, init_env_cfg
-from navverse.utils.foxglove_utils import FoxgloveVisualizer
 from pathlib import Path
 from omegaconf import OmegaConf
 from navverse.termination_cfg import DEFAULT_EPISODE_TIMEOUT_S
@@ -239,6 +237,8 @@ class VLNSim:
         if not args.disable_socket_server:
             self.start_server(host=args.host, port=args.port, server_name="BenchmarkServer")
         if args.foxglove_port>0:
+            from navverse.utils.foxglove_utils import FoxgloveVisualizer
+
             self.visualizer = FoxgloveVisualizer(host=args.host, port=args.foxglove_port)
         else:
             self.visualizer = None
@@ -2683,6 +2683,8 @@ class VLNSim:
         })
         # log point cloud
         if self.obs_index%5==0:
+            import open3d as o3d
+
             rgb_image = o3d.geometry.Image(rgb)
             depth_image = o3d.geometry.Image(depth)
             rgbd = o3d.geometry.RGBDImage.create_from_color_and_depth(rgb_image, depth_image, convert_rgb_to_intensity=False, depth_scale=1., depth_trunc=10000.)
