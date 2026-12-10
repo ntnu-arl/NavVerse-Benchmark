@@ -17,8 +17,6 @@ except ModuleNotFoundError:
     get_viewport_from_window_name = None
 from isaaclab.envs import ManagerBasedRLEnv
 from isaaclab.utils import math as math_utils
-from rsl_rl.runners import OnPolicyRunner
-from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
 
 # Local imports
 import navverse.utils.rsl_rl_cli_args as rsl_rl_cli_args
@@ -321,6 +319,9 @@ class VLNSim:
         manager_env = ManagerBasedRLEnv(cfg=env_cfg)
         self._sync_on_demand_render_products(manager_env)
         if cfg["task"] is not None:
+            from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
+            from rsl_rl.runners import OnPolicyRunner
+
             task_name = cfg["task"]
             agent_cfg = rsl_rl_cli_args.parse_rsl_rl_cfg(task_name, args)
             env = RslRlVecEnvWrapper(manager_env)
